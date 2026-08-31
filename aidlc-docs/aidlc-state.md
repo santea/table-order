@@ -64,10 +64,10 @@
 **Current Unit**: Unit 1 (Customer Frontend)
 
 #### Unit 1: Customer Frontend (Next.js)
-- [ ] Functional Design — PLANNED
-- [ ] NFR Requirements — PLANNED
-- [ ] NFR Design — PLANNED
-- [ ] Code Generation — PLANNED
+- [x] Functional Design — COMPLETED
+- [x] NFR Requirements — COMPLETED
+- [ ] NFR Design — IN PROGRESS (Artifacts generated, awaiting approval)
+- [ ] Code Generation — QUEUED
 
 #### Unit 2: Admin Frontend (Next.js)
 - [ ] Functional Design — QUEUED

@@ -1,170 +1,170 @@
-# Unit 1: Customer Frontend - Functional Design Plan
+# Unit 1: 고객 프론트엔드 - 기능 설계 계획
 
-## Unit Context
+## 단위 개요
 
-**Unit Name**: Customer Frontend (고객 웹 UI)  
-**Technology**: Next.js + React + TypeScript  
-**Responsibilities**:
-- Menu browsing (category filtering, item details)
-- Shopping cart management
-- Order creation and submission
-- Real-time order status tracking (via SSE)
-- Session-based customer interaction
+**단위명**: 고객 프론트엔드 (고객 웹 UI)  
+**기술**: Next.js + React + TypeScript  
+**책임**:
+- 메뉴 탐색 (카테고리 필터링, 항목 상세)
+- 장바구니 관리
+- 주문 생성 및 제출
+- 실시간 주문 상태 추적 (SSE)
+- 세션 기반 고객 상호작용
 
-**Key Stories** (US-C-001 ~ US-C-016):
-- C-001~004: Login (auto-login via table info)
-- C-005~008: Menu browsing
-- C-009~012: Cart management
-- C-013~014: Order creation
-- C-015~016: Order history & real-time status
-
----
-
-## Functional Design Planning Questions
-
-### Question 1: Menu Display Logic
-How should menus be displayed and filtered?
-
-A) Flat list with category filter dropdown (single selection)  
-B) Tabbed interface with category tabs (quick navigation)  
-C) Combined: Initial view shows all, filter via dropdown on demand  
-
-[Answer]: _____
-
-### Question 2: Cart State Management
-When a customer modifies the cart (add/remove/quantity change), what's the expected behavior?
-
-A) Update in real-time and sync to localStorage immediately  
-B) Maintain cart in memory until explicitly saved (checkout button)  
-C) Auto-save to localStorage after 2 seconds of inactivity  
-
-[Answer]: _____
-
-### Question 3: Order Validation Before Submission
-What validation should occur when a customer attempts to create an order?
-
-A) Client-side only: check cart not empty, items exist in current menu  
-B) Server-side only: backend validates everything  
-C) Both: client-side for UX feedback, server-side for security  
-
-[Answer]: _____
-
-### Question 4: SSE Reconnection Strategy
-If the SSE connection to `/api/orders/:sessionId/stream` drops, how should the customer UI react?
-
-A) Automatic silent reconnection with exponential backoff (1s, 2s, 4s)  
-B) Show error message first, then retry manually  
-C) Automatic reconnection but show brief "Reconnecting..." indicator  
-
-[Answer]: _____
-
-### Question 5: Order History Display
-In the Order History screen, should customers see:
-
-A) Only current active orders (pending/preparing)  
-B) Current orders + completed orders from this session only  
-C) Current orders + entire session history (all completed orders)  
-
-[Answer]: _____
-
-### Question 6: Cart Persistence Across Sessions
-If a customer closes the browser and reopens the table URL later (same session), should:
-
-A) Cart be empty (new session = new cart)  
-B) Cart restored from localStorage  
-C) Cart restored ONLY if session hasn't expired (within 16 hours)  
-
-[Answer]: _____
-
-### Question 7: Empty Cart Submission
-What should happen if customer clicks "Order" with an empty cart?
-
-A) Client-side validation prevents it (button disabled, error message)  
-B) Allow submission, backend returns error, show error in UI  
-C) Client-side blocks + redundant backend validation  
-
-[Answer]: _____
-
-### Question 8: Price Display & Total Calculation
-Should the displayed prices and order total be:
-
-A) Calculated on client-side from items × quantity  
-B) Fetched fresh from backend at checkout time  
-C) Calculated on client, but verified against backend response  
-
-[Answer]: _____
-
-### Question 9: Real-Time Menu Updates
-If the admin updates menu items (price, availability) via the backend while a customer is browsing:
-
-A) Menu list auto-refreshes on the customer UI  
-B) Manual "Refresh Menu" button only  
-C) No real-time update; refresh happens only after order creation  
-
-[Answer]: _____
-
-### Question 10: Session Expiry Handling
-When a customer's 16-hour session is about to expire or has expired:
-
-A) Detect on client-side, show warning, clear cart  
-B) Detect on server-side (API returns 401), client shows error  
-C) Both: client-side timer for warning, server-side 401 enforcement  
-
-[Answer]: _____
-
-### Question 11: Order Status Polling vs Streaming
-For order status updates, should the UI:
-
-A) Use SSE (Server-Sent Events) streaming only  
-B) Poll via GET /api/orders/:sessionId every 3 seconds  
-C) Hybrid: SSE primary, fallback to polling if SSE fails  
-
-[Answer]: _____
-
-### Question 12: Multiple Orders in One Session
-Can a customer create multiple orders in a single session, or only one?
-
-A) One order at a time (create → wait for completion → create next)  
-B) Multiple concurrent orders (order-1 pending while creating order-2)  
-C) Track based on backend response; client shows all active orders  
-
-[Answer]: _____
-
-### Question 13: UI State After Order Creation
-After successfully creating an order, what should happen?
-
-A) Show order confirmation screen for 5 seconds, then auto-reset to menu  
-B) Show order confirmation, require customer to click "Continue Shopping"  
-C) Show order confirmation + keep it visible until order status is "completed"  
-
-[Answer]: _____
-
-### Question 14: Error Recovery for Failed Orders
-If order creation fails (backend error), should the UI:
-
-A) Clear cart and show error message  
-B) Keep cart and show error message  
-C) Keep cart, show error, provide "Retry" button  
-
-[Answer]: _____
-
-### Question 15: Payment/Receipt Flow
-(Out of scope for MVP?) Or should the customer UI display:
-
-A) Order total but NO payment (assume QR code/cash at table)  
-B) Order total + placeholder for payment method  
-C) Full payment flow (Credit card, etc.)  
-
-[Answer]: _____
+**주요 스토리** (US-C-001 ~ US-C-016):
+- C-001~004: 로그인 (테이블 정보로 자동 로그인)
+- C-005~008: 메뉴 탐색
+- C-009~012: 장바구니 관리
+- C-013~014: 주문 생성
+- C-015~016: 주문 이력 & 실시간 상태
 
 ---
 
-## Generation Checklist (after Q&A)
+## 기능 설계 계획 질문
 
-- [ ] All 15 questions answered
-- [ ] Clarification questions resolved (if any)
-- [ ] Plan approved by user
-- [ ] Proceed to create functional design artifacts:
+### 질문 1: 메뉴 표시 로직
+메뉴를 어떻게 표시하고 필터링할까요?
+
+A) 평면 목록 + 카테고리 필터 드롭다운 (단일 선택)  
+B) 탭 인터페이스로 카테고리 표시 (빠른 네비게이션)  
+C) 혼합: 초기에는 전체 표시, 필요시 드롭다운으로 필터  
+
+[Answer]: A
+
+### 질문 2: 장바구니 상태 관리
+고객이 장바구니를 수정할 때 (추가/제거/수량변경) 예상 동작은?
+
+A) 실시간 업데이트 + localStorage에 즉시 동기화  
+B) 메모리 유지, 체크아웃 버튼까지는 저장 안함  
+C) 2초 유휴 후 자동 저장  
+
+[Answer]: A
+
+### 질문 3: 주문 제출 전 검증
+고객이 주문을 생성하려 할 때 검증은 어디서 할까요?
+
+A) 클라이언트만: 장바구니 비어있는지, 항목 존재하는지 확인  
+B) 서버만: 백엔드에서 모두 검증  
+C) 둘 다: 클라이언트(UX 피드백) + 서버(보안)  
+
+[Answer]: A
+
+### 질문 4: SSE 재연결 전략
+`/api/orders/:sessionId/stream` 연결이 끊기면 UI는 어떻게 반응할까요?
+
+A) 무음 자동 재연결 (지수 백오프: 1s, 2s, 4s)  
+B) 에러 메시지 표시 후 수동 재시도  
+C) 자동 재연결 + "재연결중..." 간단한 표시  
+
+[Answer]: A
+
+### 질문 5: 주문 이력 표시
+주문 이력 화면에서 고객이 볼 수 있는 내용은?
+
+A) 현재 활성 주문만 (pending/preparing)  
+B) 현재 주문 + 이번 세션의 완료된 주문  
+C) 현재 주문 + 전체 세션 이력 (모든 완료 주문)  
+
+[Answer]: A
+
+### 질문 6: 세션 종료 후 장바구니 복구
+브라우저 닫고 같은 테이블 URL로 다시 열면 (같은 세션 내)?
+
+A) 장바구니 비우기 (새 세션 = 새 장바구니)  
+B) localStorage에서 복구  
+C) 세션 만료 확인 후만 복구 (16시간 이내)  
+
+[Answer]: A
+
+### 질문 7: 빈 장바구니 제출
+고객이 빈 장바구니 상태로 "주문" 버튼을 클릭하면?
+
+A) 클라이언트 검증으로 방지 (버튼 비활성, 에러 메시지)  
+B) 제출 허용, 백엔드에서 에러 반환  
+C) 클라이언트 차단 + 중복 백엔드 검증  
+
+[Answer]: A
+
+### 질문 8: 가격 표시 & 총액 계산
+표시되는 가격과 주문 총액은 어떻게 계산할까요?
+
+A) 클라이언트에서 항목 × 수량으로 계산  
+B) 체크아웃 시 백엔드에서 신선하게 조회  
+C) 클라이언트에서 계산 + 백엔드 응답으로 검증  
+
+[Answer]: A
+
+### 질문 9: 실시간 메뉴 업데이트
+관리자가 메뉴를 수정(가격, 가용성)하는 동안 고객이 보는 메뉴는?
+
+A) 자동 새로고침  
+B) 수동 "메뉴 새로고침" 버튼만  
+C) 주문 생성 후에만 메뉴 새로고침  
+
+[Answer]: A
+
+### 질문 10: 세션 만료 처리
+고객의 16시간 세션이 만료되려 하거나 만료되었을 때?
+
+A) 클라이언트에서 감지, 경고 표시, 장바구니 비우기  
+B) 서버에서 감지 (API 401 반환), 클라이언트가 에러 표시  
+C) 둘 다: 클라이언트 타이머(경고), 서버 401(강제)  
+
+[Answer]: A
+
+### 질문 11: 주문 상태 업데이트 방식
+주문 상태 변경을 고객 UI에 전달하는 방식은?
+
+A) SSE (Server-Sent Events) 스트리밍만  
+B) 폴링 (3초마다 GET /api/orders/:sessionId)  
+C) 하이브리드: SSE 기본, SSE 실패 시 폴링 폴백  
+
+[Answer]: A
+
+### 질문 12: 세션당 다중 주문
+한 세션에서 고객이 몇 개의 주문을 만들 수 있나요?
+
+A) 한 번에 하나 (생성 → 완료 대기 → 다음 생성)  
+B) 동시 여러 주문 (주문-1 pending, 주문-2 생성 가능)  
+C) 백엔드 응답에 따라 (모든 활성 주문 표시)  
+
+[Answer]: A
+
+### 질문 13: 주문 생성 후 UI 상태
+주문 생성 성공 후 화면은 어떻게 될까요?
+
+A) 주문 확인 화면 5초 표시 → 자동으로 메뉴 화면으로 이동  
+B) 주문 확인 화면 표시, 고객이 "계속 쇼핑" 클릭 필요  
+C) 주문 확인 + 주문 상태가 "완료"될 때까지 유지  
+
+[Answer]: A
+
+### 질문 14: 주문 생성 실패 복구
+주문 생성이 실패하면 (백엔드 에러)?
+
+A) 장바구니 비우기 + 에러 메시지 표시  
+B) 장바구니 유지 + 에러 메시지 표시  
+C) 장바구니 유지 + 에러 + "재시도" 버튼  
+
+[Answer]: A
+
+### 질문 15: 결제/영수증 흐름
+(MVP에서는 범위 밖일 수 있음) 고객 UI가 표시할 내용은?
+
+A) 주문 총액만, 결제 없음 (테이블에서 QR 또는 현금 결제)  
+B) 주문 총액 + 결제 방식 플레이스홀더  
+C) 완전한 결제 흐름 (신용카드 등)  
+
+[Answer]: A
+
+---
+
+## 생성 체크리스트 (Q&A 후)
+
+- [ ] 15개 질문 모두 답변 완료
+- [ ] 모호함 해결 완료 (필요시)
+- [ ] 사용자 승인 완료
+- [ ] 기능 설계 아티팩트 생성 진행:
   - [ ] business-logic-model.md
   - [ ] business-rules.md
   - [ ] domain-entities.md
@@ -174,11 +174,11 @@ C) Full payment flow (Credit card, etc.)
 
 ---
 
-## Next Steps
+## 다음 단계
 
-1. **User answers all 15 planning questions**
-2. **AI reviews answers for ambiguities; asks clarifications if needed**
-3. **User approves plan**
-4. **AI generates 6 functional design artifacts**
-5. **Present completion message with 2-option format**
+1. **사용자가 15개 계획 질문에 모두 답변**
+2. **AI가 답변 검토 및 모호함 확인; 필요시 추가 질문**
+3. **사용자 승인**
+4. **AI가 6개 기능 설계 아티팩트 생성**
+5. **완료 메시지 표시 (2가지 선택지)**
 
