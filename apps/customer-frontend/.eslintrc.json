@@ -1,0 +1,27 @@
+{
+  "extends": [
+    "next",
+    "airbnb-typescript"
+  ],
+  "parserOptions": {
+    "project": "./tsconfig.json"
+  },
+  "rules": {
+    "react/react-in-jsx-scope": "off",
+    "react/require-default-props": "off",
+    "react/function-component-definition": "off",
+    "@typescript-eslint/semi": "off",
+    "@typescript-eslint/comma-dangle": "off",
+    "@typescript-eslint/no-use-before-define": "off",
+    "@typescript-eslint/no-throw-literal": "off",
+    "@typescript-eslint/indent": "off",
+    "react-hooks/exhaustive-deps": "warn",
+    "import/no-extraneous-dependencies": [
+      "error",
+      {
+        "devDependencies": ["tests/**", "**/*.test.ts", "**/*.test.tsx"]
+      }
+    ],
+    "@next/next/no-html-link-for-pages": "off"
+  }
+}
